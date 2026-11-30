@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
 ### Added
 - Modular `BaseRule` interface and scanner engine.
 - `arabcheck scan` command with selectable rules and JSON output.
@@ -19,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Integrated the modular rule system with the existing CLI while retaining the legacy commands.
 - `arabcheck scan` runs `hamzat_qat` and `invisible` by default. A reported invisible character such as U+200B can make an otherwise spelling-clean input exit with code `1`. Use `arabcheck scan --rules hamzat_qat` for hamza-only scanning. The scanner reports findings for human review and preserves the input.
 - Optimized invisible-character position lookup using binary search without changing the expected issue output.
+
+### Fixed
+- Preserve leading UTF-8 BOMs during `scan --file` so the `invisible` rule can report them.
+- Correct the AI preprocessing example path and make lossy character normalization opt-in in that example.
 
 ## [0.1.1] - 2026-09-21
 
@@ -51,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Extended audits for taa marbuta and tanween.
 - CSV/JSONL dataset scanning, duplicate detection, and text-quality statistics.
 
-[Unreleased]: https://github.com/MOHAMEDKAMALSALLIH/arabcheck/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/MOHAMEDKAMALSALLIH/arabcheck/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/MOHAMEDKAMALSALLIH/arabcheck/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/MOHAMEDKAMALSALLIH/arabcheck/releases/tag/v0.1.1
 [0.1.0]: https://github.com/MOHAMEDKAMALSALLIH/arabcheck/releases/tag/v0.1.0

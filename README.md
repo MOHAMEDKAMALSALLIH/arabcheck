@@ -53,7 +53,7 @@ pip install -e .
 
 Requirements: Python 3.8+; no runtime dependencies.
 
-**Version note:** PyPI currently provides ArabCheck 0.1.1. The `arabcheck scan` command and modular `invisible` rule described below are part of the unreleased 0.2.0 development version. To use them before a 0.2.0 package is published, install from the repository source using the instructions above.
+**Version note:** `arabcheck scan` and the `invisible` rule require ArabCheck 0.2.0 or later. Run `arabcheck --version` to check your installed version. If your package index does not yet provide 0.2.0, install from source as shown above.
 
 ## Quick Start
 
