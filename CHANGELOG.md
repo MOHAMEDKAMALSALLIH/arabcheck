@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Integrated the modular rule system with the existing CLI while retaining the legacy commands.
+- `arabcheck scan` runs `hamzat_qat` and `invisible` by default. A reported invisible character such as U+200B can make an otherwise spelling-clean input exit with code `1`. Use `arabcheck scan --rules hamzat_qat` for hamza-only scanning. The scanner reports findings for human review and preserves the input.
 - Optimized invisible-character position lookup using binary search without changing the expected issue output.
 
 ## [0.1.1] - 2026-09-21

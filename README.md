@@ -108,7 +108,7 @@ arabcheck scan $'نص\u200bمخفي' --rules invisible
 
 The `hamzat_qat` rule flags a defined set of suspicious forms as warnings for human review. A warning is not a confirmed correction; for example, the rule suggests a spelling for `الإستخدام`.
 
-The `invisible` rule reports selected invisible and control characters, including U+200B ZERO WIDTH SPACE and U+FEFF BOM. It does not modify or remove them. A reported issue causes the scanner to return exit code `1`.
+The `invisible` rule reports selected invisible and control characters, including U+200B ZERO WIDTH SPACE and U+FEFF BOM. Its Bidi coverage includes U+202A–U+202E (embedding, override, and POP DIRECTIONAL FORMATTING) and U+2066–U+2069 (isolates and POP DIRECTIONAL ISOLATE). U+200F RIGHT-TO-LEFT MARK is outside the rule’s coverage. It does not modify or remove them. A reported issue causes the scanner to return exit code `1`.
 
 A UTF-8 file saved with a BOM begins with U+FEFF. The `invisible` rule reports that leading BOM, and `arabcheck scan --file file.txt` returns exit code `1` when it is the only reported issue.
 
