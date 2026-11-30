@@ -20,3 +20,22 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[dev]"
       - run: pytest
+      - name: Run and verify examples on Python 3.8
+        if: matrix.python-version == '3.8'
+        shell: bash
+        run: |
+          python examples/clean_dataset.py | tee "$RUNNER_TEMP/clean_dataset.log"
+          grep -E '⚠️.*الإستخدام' "$RUNNER_TEMP/clean_dataset.log"
+
+          python examples/preprocess_for_ai.py | tee "$RUNNER_TEMP/preprocess_for_ai.log"
+          grep -F 'Cleaned  : الإعلام العربي يتطور بسرعة كبيرة' "$RUNNER_TEMP/preprocess_for_ai.log"
+
+          python - <<'PY'
+          from arabcheck import ArabCheck
+          from examples.preprocess_for_ai import preprocess_for_ai
+
+          checker = ArabCheck()
+          assert preprocess_for_ai('أحمد', checker) == 'أحمد'
+          assert preprocess_for_ai('أحمد', checker, normalize=True) == 'احمد'
+          print('Default and opt-in normalization checks passed.')
+          PY
