@@ -1,6 +1,6 @@
 # ArabCheck v0.2.0 validation protocol
 
-**Status: draft for maintainer review.** This document proposes a measurement protocol, not results. Stop at the Draft PR. Only after maintainer approval may work begin on dataset selection or downloads, labeling, tool runs, performance measurements, or interview recruitment. Approval to run the protocol is not authorization to publish source rows or contact participants without the appropriate permission.
+**Status: validation protocol with a proposed single-reviewer amendment.** The six development datasets are open for calibration under maintainer approval. Keep the 24 held-out datasets closed until the maintainer approves the post-pilot evaluation lock in Section 3.2. Approval to run the protocol does not authorize publication of source rows or outreach to participants.
 
 ## 1. Freeze the baseline before measurement
 
@@ -32,6 +32,14 @@ For each dataset record source URL, family ID, revision, license, split, archive
 ## 3. Reproducible draw and independent manual review
 
 Use seed `37021`. Compute the hex SHA-256 of the UTF-8 string `37021\n<stage>\n<stable-id>` using literal LF separators and no trailing newline. Stable IDs are canonical JSON arrays of the identity fields (UTF-8, no extra whitespace, JSON escapes for embedded line breaks); break hash ties by the serialized ID. Rank once, sample without replacement, and retain the ranking algorithm, frame counts, hashes and selected IDs.
+
+### Reviewer design for this run
+
+Use one Arabic-proficient human reviewer for the exploratory run. This design applies to the development pilot, held-out labeling and any comparison or exploratory task that needs human labels. The reviewer works from blinded packets and records judgments, spans, reasons and active time before unblinding. Use the same label definitions and sampling rules below. Where the original procedure below calls for two reviewers or adjudication, use a documented second pass by the same reviewer for difficult cases while still blinded and record any changes with reasons. Leave unresolved or unfamiliar cases as `uncertain`. Report preparation time, labeling time and any re-review time separately. Record the reviewer design in the evaluation lock.
+
+Treat the existing 18 development records as material for checking the form and rubric. Keep any AI-assisted notes out of the human reference labels and timing. Use fresh blinded development records for independent timing and calibration when prior notes are already visible to the reviewer. The current pilot does not establish human review time.
+
+Report all reference-label estimates as exploratory, based on one human reviewer. Inter-reviewer agreement and independent adjudication are unavailable. Where Section 4 reporting criteria are met, report precision, recall and F1 against the single-reviewer labels, with counts and uncertainty; do not interpret sampling intervals as covering reviewer bias or label uncertainty. If a second reviewer becomes available, document and approve any design change before unblinding, and report the resulting subset and agreement separately.
 
 ### 3.1 Pilot on the six development datasets only
 
