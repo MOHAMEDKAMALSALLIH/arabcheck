@@ -56,3 +56,19 @@ def test_scan_empty_rules_is_reported_as_usage_error():
         result = run_cli("scan", "الإستخدام", "--rules", rules, "--json")
         assert result.returncode == 2
         assert "قاعدة واحدة على الأقل" in result.stderr
+
+
+def test_scan_accepts_composed_and_decomposed_conjunctions():
+    result = run_cli("scan", "يعمل أو يعمل «ا\u0654و»", "--json")
+
+    assert result.returncode == 0
+    assert json.loads(result.stdout)["issues"] == []
+
+
+def test_scan_still_reports_conjunction_without_hamza():
+    result = run_cli("scan", "يعمل او يعمل", "--json")
+
+    assert result.returncode == 1
+    issues = json.loads(result.stdout)["issues"]
+    assert [(issue["word"], issue["intended"]) for issue in issues] == [("او", "أو")]
+

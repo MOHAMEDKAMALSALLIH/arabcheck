@@ -1,4 +1,4 @@
-"""Conservative rule for common hamzat-wasl spelling mistakes."""
+"""Conservative rule for common spelling mistakes involving hamza."""
 
 import re
 import unicodedata
@@ -55,6 +55,11 @@ class HamzatQatRule(BaseRule):
     def _resolve_intended(cls, word: str) -> Optional[str]:
         """Return the suggested correct form with its prefix preserved."""
         normalized = cls._clean_word(word)
+
+        # Compose decomposed hamza before removing marks for this check.
+        if normalized == "او":
+            composed_word = unicodedata.normalize("NFC", word)
+            return "أو" if cls._clean_word(composed_word) == "او" else None
 
         if normalized in cls.SUSPICIOUS_FORMS:
             return cls.SUSPICIOUS_FORMS[normalized]
