@@ -1,4 +1,4 @@
-"""Conservative rule for common hamzat-wasl spelling mistakes."""
+"""Conservative rule for common spelling mistakes involving hamza."""
 
 import re
 import unicodedata
@@ -55,6 +55,10 @@ class HamzatQatRule(BaseRule):
     def _resolve_intended(cls, word: str) -> Optional[str]:
         """Return the suggested correct form with its prefix preserved."""
         normalized = cls._clean_word(word)
+
+        # A standalone conjunction with a missing hamzat al-qat.
+        if normalized == "او":
+            return "أو"
 
         if normalized in cls.SUSPICIOUS_FORMS:
             return cls.SUSPICIOUS_FORMS[normalized]

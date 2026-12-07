@@ -91,3 +91,18 @@ def test_every_suspicious_form_has_its_expected_suggestion():
     for source, expected in HamzatQatRule.SUSPICIOUS_FORMS.items():
         assert HamzatQatRule._resolve_intended(source) == expected
 
+
+
+@pytest.mark.parametrize("word", ["او", "«او»", "،او؟"])
+def test_flags_standalone_conjunction_with_missing_hamza(word):
+    issues = HamzatQatRule().check(f"يعمل {word} يعمل")
+
+    assert len(issues) == 1
+    assert issues[0]["word"] == word
+    assert issues[0]["intended"] == "أو"
+    assert issues[0]["location"] == {"word": 2}
+
+
+@pytest.mark.parametrize("word", ["أو", "و أو", "وأو", "تفاوت", "اولا", "واو", "فاو"])
+def test_conjunction_check_does_not_expand_to_substrings_or_prefixes(word):
+    assert HamzatQatRule().check(word) == []
