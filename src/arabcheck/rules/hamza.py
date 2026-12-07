@@ -56,9 +56,10 @@ class HamzatQatRule(BaseRule):
         """Return the suggested correct form with its prefix preserved."""
         normalized = cls._clean_word(word)
 
-        # A standalone conjunction with a missing hamzat al-qat.
+        # Compose decomposed hamza before removing marks for this check.
         if normalized == "او":
-            return "أو"
+            composed_word = unicodedata.normalize("NFC", word)
+            return "أو" if cls._clean_word(composed_word) == "او" else None
 
         if normalized in cls.SUSPICIOUS_FORMS:
             return cls.SUSPICIOUS_FORMS[normalized]
