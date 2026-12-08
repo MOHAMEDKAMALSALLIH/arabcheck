@@ -93,3 +93,20 @@ def test_punctuation_spacing_ignores_line_indentation_and_attached_marks():
     assert result.returncode == 0
     assert json.loads(result.stdout)["issues"] == []
 
+
+def test_scan_file_preserves_crlf_and_original_punctuation_offset(tmp_path):
+    text = "أ\r\nب  ؟"
+    path = tmp_path / "crlf.txt"
+    path.write_bytes(text.encode("utf-8"))
+
+    result = run_cli(
+        "scan", "--file", str(path), "--rules", "punctuation_spacing", "--json",
+    )
+    assert result.returncode == 1
+    data = json.loads(result.stdout)
+    assert data["input"] == text
+    assert len(data["issues"]) == 1
+    location = data["issues"][0]["location"]
+    assert location == {"line": 2, "column": 2, "offset": 4}
+    assert text[location["offset"]:] == "  ؟"
+
