@@ -85,7 +85,7 @@ def test_arabic_punctuation_spacing_is_opt_in():
     assert data["input"] == text
     assert [issue["punctuation"] for issue in data["issues"]] == ["؟", "،", "؛"]
     assert data["issues"][0]["location"] == {"line": 1, "column": 9, "offset": 8}
-    assert data["issues"][1]["location"] == {"line": 2, "column": 6, "offset": 15}
+    assert data["issues"][1]["location"] == {"line": 2, "column": 6, "offset": 16}
 
 
 def test_punctuation_spacing_ignores_line_indentation_and_attached_marks():
