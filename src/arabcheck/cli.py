@@ -71,7 +71,7 @@ def run_scan(argv) -> int:
             "input": text,
             "issues": issues,
             "meta": {
-                "rules": rule_names or scanner.available_rules(),
+                "rules": rule_names or scanner.default_rule_names(),
                 "version": __version__,
             },
         }, ensure_ascii=False, indent=2))

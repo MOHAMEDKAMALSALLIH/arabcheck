@@ -72,3 +72,24 @@ def test_scan_still_reports_conjunction_without_hamza():
     issues = json.loads(result.stdout)["issues"]
     assert [(issue["word"], issue["intended"]) for issue in issues] == [("او", "أو")]
 
+
+def test_arabic_punctuation_spacing_is_opt_in():
+    text = "كيف حالك ؟\nأهلاً  ، وسهلاً ؛"
+    default = run_cli("scan", text, "--json")
+    assert default.returncode == 0
+    assert json.loads(default.stdout)["meta"]["rules"] == ["hamzat_qat", "invisible"]
+
+    selected = run_cli("scan", text, "--rules", "punctuation_spacing", "--json")
+    assert selected.returncode == 1
+    data = json.loads(selected.stdout)
+    assert data["input"] == text
+    assert [issue["punctuation"] for issue in data["issues"]] == ["؟", "،", "؛"]
+    assert data["issues"][0]["location"] == {"line": 1, "column": 9, "offset": 8}
+    assert data["issues"][1]["location"] == {"line": 2, "column": 6, "offset": 15}
+
+
+def test_punctuation_spacing_ignores_line_indentation_and_attached_marks():
+    result = run_cli("scan", "نعم، تمام؛ كيف حالك؟\n  ؟ نص ?", "--rules", "punctuation_spacing", "--json")
+    assert result.returncode == 0
+    assert json.loads(result.stdout)["issues"] == []
+

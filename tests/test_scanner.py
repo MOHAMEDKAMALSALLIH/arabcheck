@@ -4,7 +4,9 @@ from arabcheck.scanner import Scanner
 
 
 def test_scanner_registers_rules_by_default():
-    assert Scanner().available_rules() == ["hamzat_qat", "invisible"]
+    scanner = Scanner()
+    assert scanner.available_rules() == ["hamzat_qat", "invisible", "punctuation_spacing"]
+    assert scanner.default_rule_names() == ["hamzat_qat", "invisible"]
 
 
 def test_scanner_detects_suspicious_hamza_issue_not_valid_words():

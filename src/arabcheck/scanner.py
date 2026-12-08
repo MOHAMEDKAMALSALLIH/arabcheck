@@ -5,6 +5,7 @@ from typing import Dict, List, Optional, Sequence
 from .rules.base import BaseRule
 from .rules.hamza import HamzatQatRule
 from .rules.invisible import InvisibleRule
+from .rules.punctuation import PunctuationSpacingRule
 
 
 class Scanner:
@@ -16,6 +17,9 @@ class Scanner:
             if rules is not None
             else [HamzatQatRule(), InvisibleRule()]
         )
+        self._default_rule_names = sorted(rule.name for rule in selected)
+        if rules is None:
+            selected.append(PunctuationSpacingRule())
         self.rules: Dict[str, BaseRule] = {}
 
         for rule in selected:
@@ -29,6 +33,9 @@ class Scanner:
         """Return the names of the registered rules."""
         return sorted(self.rules)
 
+    def default_rule_names(self) -> List[str]:
+        return list(self._default_rule_names)
+
     def scan(
         self,
         text: str,
@@ -36,7 +43,7 @@ class Scanner:
     ) -> List[dict]:
         """Run all registered rules or only the requested rules."""
         if rule_names is None:
-            selected_names = self.available_rules()
+            selected_names = self.default_rule_names()
         else:
             selected_names = list(rule_names)
 
