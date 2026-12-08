@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Optional `punctuation_spacing` rule that reports ordinary spaces before `،`, `؛`, or `؟` without modifying the input.
+
+### Fixed
+- Preserve original line endings in `scan --file`. Punctuation spacing and invisible-character findings report locations in the original text for LF, CRLF, and standalone CR.
+
 ## [0.2.0] - 2026-11-30
 
 ### Added

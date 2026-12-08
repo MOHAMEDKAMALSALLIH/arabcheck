@@ -112,6 +112,12 @@ The `invisible` rule reports selected invisible and control characters, includin
 
 A UTF-8 file saved with a BOM begins with U+FEFF. The `invisible` rule reports that leading BOM, and `arabcheck scan --file file.txt` returns exit code `1` when it is the only reported issue.
 
+The optional `punctuation_spacing` rule is available in the development version and is not enabled by default. It flags ordinary spaces (U+0020) between text and `،`, `؛`, or `؟` on the same line. It reports the location of the first extra space and does not change the input.
+
+```bash
+arabcheck scan "كيف حالك ؟" --rules punctuation_spacing --json
+```
+
 ### 4. JSON output
 
 Run:
