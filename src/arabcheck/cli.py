@@ -9,10 +9,12 @@ from .core import ArabCheck
 from .scanner import Scanner
 
 
-def read_input(args, parser):
+def read_input(args, parser, *, preserve_file_newlines=False):
     if args.file:
         try:
-            return args.file.read_text(encoding="utf-8")
+            newline = "" if preserve_file_newlines else None
+            with args.file.open(encoding="utf-8", newline=newline) as source:
+                return source.read()
         except FileNotFoundError:
             parser.error(f"الملف غير موجود: {args.file}")
     if args.text:
@@ -52,7 +54,7 @@ def run_scan(argv) -> int:
     parser.add_argument("-q", "--quiet", action="store_true")
 
     args = parser.parse_args(argv)
-    text = read_input(args, parser)
+    text = read_input(args, parser, preserve_file_newlines=True)
     scanner = Scanner()
     if args.rules is None:
         rule_names = None
@@ -71,7 +73,7 @@ def run_scan(argv) -> int:
             "input": text,
             "issues": issues,
             "meta": {
-                "rules": rule_names or scanner.available_rules(),
+                "rules": rule_names or scanner.default_rule_names(),
                 "version": __version__,
             },
         }, ensure_ascii=False, indent=2))

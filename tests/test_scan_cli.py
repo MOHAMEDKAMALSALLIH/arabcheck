@@ -72,3 +72,62 @@ def test_scan_still_reports_conjunction_without_hamza():
     issues = json.loads(result.stdout)["issues"]
     assert [(issue["word"], issue["intended"]) for issue in issues] == [("او", "أو")]
 
+
+def test_arabic_punctuation_spacing_is_opt_in():
+    text = "كيف حالك ؟\nأهلاً  ، وسهلاً ؛"
+    default = run_cli("scan", text, "--json")
+    assert default.returncode == 0
+    assert json.loads(default.stdout)["meta"]["rules"] == ["hamzat_qat", "invisible"]
+
+    selected = run_cli("scan", text, "--rules", "punctuation_spacing", "--json")
+    assert selected.returncode == 1
+    data = json.loads(selected.stdout)
+    assert data["input"] == text
+    assert [issue["punctuation"] for issue in data["issues"]] == ["؟", "،", "؛"]
+    assert data["issues"][0]["location"] == {"line": 1, "column": 9, "offset": 8}
+    assert data["issues"][1]["location"] == {"line": 2, "column": 6, "offset": 16}
+
+
+def test_punctuation_spacing_ignores_line_indentation_and_attached_marks():
+    result = run_cli("scan", "نعم، تمام؛ كيف حالك؟\n  ؟ نص ?", "--rules", "punctuation_spacing", "--json")
+    assert result.returncode == 0
+    assert json.loads(result.stdout)["issues"] == []
+
+
+def test_scan_file_preserves_crlf_and_original_punctuation_offset(tmp_path):
+    text = "أ\r\nب  ؟"
+    path = tmp_path / "crlf.txt"
+    path.write_bytes(text.encode("utf-8"))
+
+    result = run_cli(
+        "scan", "--file", str(path), "--rules", "punctuation_spacing", "--json",
+    )
+    assert result.returncode == 1
+    data = json.loads(result.stdout)
+    assert data["input"] == text
+    assert len(data["issues"]) == 1
+    location = data["issues"][0]["location"]
+    assert location == {"line": 2, "column": 2, "offset": 4}
+    assert text[location["offset"]:] == "  ؟"
+
+
+def test_scan_file_positions_with_mixed_line_endings(tmp_path):
+    text = "أ\rب  ؟\r\nج\u200b\nد\u200b\rهـ\u200b"
+    path = tmp_path / "mixed.txt"
+    path.write_bytes(text.encode("utf-8"))
+
+    result = run_cli(
+        "scan", "--file", str(path), "--rules", "punctuation_spacing,invisible",
+        "--json",
+    )
+    assert result.returncode == 1
+    data = json.loads(result.stdout)
+    assert data["input"] == text
+    assert [issue["rule"] for issue in data["issues"]] == [
+        "punctuation_spacing", "invisible", "invisible", "invisible",
+    ]
+    assert [
+        (location["line"], location["column"], location["offset"])
+        for location in (issue["location"] for issue in data["issues"])
+    ] == [(2, 2, 3), (3, 2, 9), (4, 2, 12), (5, 3, 16)]
+
