@@ -6,6 +6,7 @@ from bisect import bisect_left, bisect_right
 from typing import Dict, List
 
 from .base import BaseRule
+from .locations import line_start_offsets
 
 
 class InvisibleRule(BaseRule):
@@ -63,11 +64,7 @@ class InvisibleRule(BaseRule):
             word_starts.append(original_offsets[match.start()])
             word_ends.append(original_offsets[match.end() - 1])
 
-        line_starts = []
-        current_offset = 0
-        for line in text.split("\n"):
-            line_starts.append(current_offset)
-            current_offset += len(line) + 1
+        line_starts = line_start_offsets(text)
 
         def has_whitespace(start: int, stop: int) -> bool:
             """True if any whitespace character lies at offsets [start, stop)."""

@@ -57,12 +57,10 @@ def _legacy_check(text):
             original_offsets[match.end() - 1],
         ))
 
-    lines = text.split("\n")
-    line_starts = []
-    current_offset = 0
-    for line in lines:
-        line_starts.append(current_offset)
-        current_offset += len(line) + 1
+    line_starts = [0]
+    for offset, char in enumerate(text):
+        if char == "\n" or (char == "\r" and text[offset + 1:offset + 2] != "\n"):
+            line_starts.append(offset + 1)
 
     for offset in sorted(reported_offsets):
         char = text[offset]
@@ -175,7 +173,6 @@ def test_matches_reference_on_explicit_edge_cases():
         ("consecutive_empty_lines", "\n\n\u200b\n\n"),
         ("mixed_consecutive_invisibles", "\u200b\u200c\u200d"),
         ("reported_chars_separated_by_excluded_zwnj", "\u200b\u200c\u200b"),
-        # The legacy split("\n") logic counts CR as part of the previous line.
         ("crlf_line_break", "سطر1\r\n\u200bسطر2"),
         ("diacritics_with_invisible", "كَلِمَةٌ\u200b"),
         ("leading_bom_special_message", "\ufeffنص"),

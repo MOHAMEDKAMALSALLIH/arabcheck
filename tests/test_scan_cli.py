@@ -110,3 +110,24 @@ def test_scan_file_preserves_crlf_and_original_punctuation_offset(tmp_path):
     assert location == {"line": 2, "column": 2, "offset": 4}
     assert text[location["offset"]:] == "  ؟"
 
+
+def test_scan_file_positions_with_mixed_line_endings(tmp_path):
+    text = "أ\rب  ؟\r\nج\u200b\nد\u200b\rهـ\u200b"
+    path = tmp_path / "mixed.txt"
+    path.write_bytes(text.encode("utf-8"))
+
+    result = run_cli(
+        "scan", "--file", str(path), "--rules", "punctuation_spacing,invisible",
+        "--json",
+    )
+    assert result.returncode == 1
+    data = json.loads(result.stdout)
+    assert data["input"] == text
+    assert [issue["rule"] for issue in data["issues"]] == [
+        "punctuation_spacing", "invisible", "invisible", "invisible",
+    ]
+    assert [
+        (location["line"], location["column"], location["offset"])
+        for location in (issue["location"] for issue in data["issues"])
+    ] == [(2, 2, 3), (3, 2, 9), (4, 2, 12), (5, 3, 16)]
+
