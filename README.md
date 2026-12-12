@@ -118,6 +118,12 @@ The optional `punctuation_spacing` rule is available in the development version 
 arabcheck scan "كيف حالك ؟" --rules punctuation_spacing --json
 ```
 
+The development version also provides the optional `mojibake` rule. It warns when two or more consecutive basic Arabic letters appear to have been misread from UTF-8 as Latin-1 or Windows-1252. It reports where the suspicious text starts and leaves the input unchanged. Intentionally written characters can match the same pattern.
+
+```bash
+arabcheck scan 'Ø³Ù„Ø§Ù…' --rules mojibake --json
+```
+
 ### 4. JSON output
 
 Run:
