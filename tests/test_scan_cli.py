@@ -154,3 +154,15 @@ def test_mojibake_is_opt_in_and_preserves_file_input(tmp_path):
         {"line": 2, "column": 4, "offset": text.index(latin1)},
         {"line": 3, "column": 4, "offset": text.index(windows)},
     ]
+
+
+def test_mojibake_requires_a_single_encoding_per_match():
+    mixed = "Ù\u0084Ù…"
+    shared = "Ø²Ø³"
+    result = run_cli("scan", mixed, "--rules", "mojibake", "--json")
+    assert result.returncode == 0
+    assert json.loads(result.stdout)["issues"] == []
+
+    result = run_cli("scan", shared, "--rules", "mojibake", "--json")
+    assert result.returncode == 1
+    assert len(json.loads(result.stdout)["issues"]) == 1
