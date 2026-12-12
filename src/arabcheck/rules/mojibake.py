@@ -1,0 +1,56 @@
+"""Detect common misdecodings of UTF-8 Arabic letters."""
+
+import re
+from bisect import bisect_right
+from typing import Dict, List
+
+from .base import BaseRule
+from .locations import line_start_offsets
+
+
+def _arabic_mojibake_pattern() -> re.Pattern:
+    """Match runs of at least two garbled basic Arabic letters."""
+    pairs_by_lead = {"Ø": set(), "Ù": set()}
+    for codepoint in range(0x0621, 0x064B):
+        if codepoint == 0x0640:  # Tatweel is not a letter for this check.
+            continue
+        encoded = chr(codepoint).encode("utf-8")
+        for codec in ("latin-1", "cp1252"):
+            garbled = encoded.decode(codec, errors="ignore")
+            if len(garbled) == 2:
+                pairs_by_lead[garbled[0]].add(garbled[1])
+
+    pairs = [
+        lead + "[" + re.escape("".join(sorted(trails))) + "]"
+        for lead, trails in pairs_by_lead.items()
+    ]
+    return re.compile("(?:%s){2,}" % "|".join(pairs))
+
+
+_ARABIC_MOJIBAKE = _arabic_mojibake_pattern()
+
+
+class MojibakeRule(BaseRule):
+    """Flag suspicious runs without decoding or changing the input."""
+
+    name = "mojibake"
+    description = "يرصد مقاطع يُحتمل أن ترميز النص العربي فيها قُرئ بطريقة خاطئة."
+
+    def check(self, text: str) -> List[Dict]:
+        issues = []
+        line_starts = line_start_offsets(text)
+        for match in _ARABIC_MOJIBAKE.finditer(text):
+            offset = match.start()
+            line = bisect_right(line_starts, offset)
+            issues.append({
+                "rule": self.name,
+                "type": self.name,
+                "severity": self.severity,
+                "location": {
+                    "line": line,
+                    "column": offset - line_starts[line - 1] + 1,
+                    "offset": offset,
+                },
+                "message": "مقطع يُحتمل أن ترميزه قُرئ بطريقة خاطئة. راجع ترميز المصدر.",
+            })
+        return issues
