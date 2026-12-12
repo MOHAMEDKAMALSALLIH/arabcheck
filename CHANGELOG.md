@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Optional `punctuation_spacing` rule that reports ordinary spaces before `،`, `؛`, or `؟` without modifying the input.
+- Optional `mojibake` rule for suspected UTF-8 Arabic text misread as Latin-1 or Windows-1252. Reports the location without changing the input.
 
 ### Fixed
 - Preserve original line endings in `scan --file`. Punctuation spacing and invisible-character findings report locations in the original text for LF, CRLF, and standalone CR.
