@@ -166,3 +166,21 @@ def test_mojibake_requires_a_single_encoding_per_match():
     result = run_cli("scan", shared, "--rules", "mojibake", "--json")
     assert result.returncode == 1
     assert len(json.loads(result.stdout)["issues"]) == 1
+
+
+def test_mojibake_detects_web_windows_1252_control_byte(tmp_path):
+    # Web Windows-1252 maps UTF-8 bytes D9 81 D9 85 (فم) to these characters.
+    garbled = "Ù\u0081Ù…"
+    text = f"نص سليم\r\nID {garbled}\rعربي Ùltimo"
+    path = tmp_path / "web-windows-1252.txt"
+    path.write_bytes(text.encode("utf-8"))
+
+    result = run_cli("scan", "--file", str(path), "--rules", "mojibake", "--json")
+
+    assert result.returncode == 1
+    data = json.loads(result.stdout)
+    assert data["input"] == text
+    assert len(data["issues"]) == 1
+    assert data["issues"][0]["location"] == {
+        "line": 2, "column": 4, "offset": text.index(garbled),
+    }

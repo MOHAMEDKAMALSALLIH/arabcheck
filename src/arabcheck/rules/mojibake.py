@@ -16,7 +16,12 @@ def _arabic_mojibake_pattern(codec: str) -> re.Pattern:
         if codepoint == 0x0640:  # Tatweel is not a letter for this check.
             continue
         encoded = chr(codepoint).encode("utf-8")
-        garbled = encoded.decode(codec, errors="ignore")
+        if codec == "cp1252" and encoded == b"\xd9\x81":
+            # Web Windows-1252 preserves byte 0x81 as U+0081 (Arabic ف).
+            # Python's cp1252 decoder treats the byte as undefined.
+            garbled = "Ù\u0081"
+        else:
+            garbled = encoded.decode(codec)
         if len(garbled) == 2:
             pairs_by_lead[garbled[0]].add(garbled[1])
 
