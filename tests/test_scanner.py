@@ -5,7 +5,7 @@ from arabcheck.scanner import Scanner
 
 def test_scanner_registers_rules_by_default():
     scanner = Scanner()
-    assert scanner.available_rules() == ["hamzat_qat", "invisible", "punctuation_spacing"]
+    assert scanner.available_rules() == ["hamzat_qat", "invisible", "mojibake", "punctuation_spacing"]
     assert scanner.default_rule_names() == ["hamzat_qat", "invisible"]
 
 
