@@ -118,6 +118,12 @@ arabcheck scan $'نص\u200bمخفي' --rules invisible
 arabcheck scan "كيف حالك ؟" --rules punctuation_spacing --json
 ```
 
+تتضمن نسخة التطوير أيضاً قاعدة `mojibake` الاختيارية. تنبّه عند الاشتباه في أن حرفين عربيين أساسيين متتاليين أو أكثر قُرئا من UTF-8 بترميز Latin-1 أو Windows-1252. تحدد بداية المقطع المشتبه فيه وتُبقي النص كما هو. قد تطابق القاعدة محارف كُتبت عمداً إذا اتخذت الشكل نفسه.
+
+```bash
+arabcheck scan 'Ø³Ù„Ø§Ù…' --rules mojibake --json
+```
+
 ### 4. مخرجات JSON
 
 شغّل الأمر:
