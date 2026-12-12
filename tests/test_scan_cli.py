@@ -131,3 +131,26 @@ def test_scan_file_positions_with_mixed_line_endings(tmp_path):
         for location in (issue["location"] for issue in data["issues"])
     ] == [(2, 2, 3), (3, 2, 9), (4, 2, 12), (5, 3, 16)]
 
+
+
+def test_mojibake_is_opt_in_and_preserves_file_input(tmp_path):
+    latin1 = "سلام".encode("utf-8").decode("latin-1")
+    windows = "سلام".encode("utf-8").decode("cp1252")
+    text = f"عربي café Øresund Ø§\r\nID {latin1}\rID {windows}"
+    path = tmp_path / "text.txt"
+    path.write_bytes(text.encode("utf-8"))
+
+    default_scan = run_cli("scan", "--file", str(path), "--json")
+    default_data = json.loads(default_scan.stdout)
+    assert default_data["meta"]["rules"] == ["hamzat_qat", "invisible"]
+    assert all(issue["rule"] != "mojibake" for issue in default_data["issues"])
+
+    selected = run_cli("scan", "--file", str(path), "--rules", "mojibake", "--json")
+    assert selected.returncode == 1
+    data = json.loads(selected.stdout)
+    assert data["input"] == text
+    assert data["meta"]["rules"] == ["mojibake"]
+    assert [issue["location"] for issue in data["issues"]] == [
+        {"line": 2, "column": 4, "offset": text.index(latin1)},
+        {"line": 3, "column": 4, "offset": text.index(windows)},
+    ]
