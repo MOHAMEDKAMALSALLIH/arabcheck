@@ -131,3 +131,56 @@ def test_scan_file_positions_with_mixed_line_endings(tmp_path):
         for location in (issue["location"] for issue in data["issues"])
     ] == [(2, 2, 3), (3, 2, 9), (4, 2, 12), (5, 3, 16)]
 
+
+
+def test_mojibake_is_opt_in_and_preserves_file_input(tmp_path):
+    latin1 = "سلام".encode("utf-8").decode("latin-1")
+    windows = "سلام".encode("utf-8").decode("cp1252")
+    text = f"عربي café Øresund Ø§\r\nID {latin1}\rID {windows}"
+    path = tmp_path / "text.txt"
+    path.write_bytes(text.encode("utf-8"))
+
+    default_scan = run_cli("scan", "--file", str(path), "--json")
+    default_data = json.loads(default_scan.stdout)
+    assert default_data["meta"]["rules"] == ["hamzat_qat", "invisible"]
+    assert all(issue["rule"] != "mojibake" for issue in default_data["issues"])
+
+    selected = run_cli("scan", "--file", str(path), "--rules", "mojibake", "--json")
+    assert selected.returncode == 1
+    data = json.loads(selected.stdout)
+    assert data["input"] == text
+    assert data["meta"]["rules"] == ["mojibake"]
+    assert [issue["location"] for issue in data["issues"]] == [
+        {"line": 2, "column": 4, "offset": text.index(latin1)},
+        {"line": 3, "column": 4, "offset": text.index(windows)},
+    ]
+
+
+def test_mojibake_requires_a_single_encoding_per_match():
+    mixed = "Ù\u0084Ù…"
+    shared = "Ø²Ø³"
+    result = run_cli("scan", mixed, "--rules", "mojibake", "--json")
+    assert result.returncode == 0
+    assert json.loads(result.stdout)["issues"] == []
+
+    result = run_cli("scan", shared, "--rules", "mojibake", "--json")
+    assert result.returncode == 1
+    assert len(json.loads(result.stdout)["issues"]) == 1
+
+
+def test_mojibake_detects_web_windows_1252_control_byte(tmp_path):
+    # Web Windows-1252 maps UTF-8 bytes D9 81 D9 85 (فم) to these characters.
+    garbled = "Ù\u0081Ù…"
+    text = f"نص سليم\r\nID {garbled}\rعربي Ùltimo"
+    path = tmp_path / "web-windows-1252.txt"
+    path.write_bytes(text.encode("utf-8"))
+
+    result = run_cli("scan", "--file", str(path), "--rules", "mojibake", "--json")
+
+    assert result.returncode == 1
+    data = json.loads(result.stdout)
+    assert data["input"] == text
+    assert len(data["issues"]) == 1
+    assert data["issues"][0]["location"] == {
+        "line": 2, "column": 4, "offset": text.index(garbled),
+    }

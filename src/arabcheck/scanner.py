@@ -5,6 +5,7 @@ from typing import Dict, List, Optional, Sequence
 from .rules.base import BaseRule
 from .rules.hamza import HamzatQatRule
 from .rules.invisible import InvisibleRule
+from .rules.mojibake import MojibakeRule
 from .rules.punctuation import PunctuationSpacingRule
 
 
@@ -19,7 +20,7 @@ class Scanner:
         )
         self._default_rule_names = sorted(rule.name for rule in selected)
         if rules is None:
-            selected.append(PunctuationSpacingRule())
+            selected.extend([MojibakeRule(), PunctuationSpacingRule()])
         self.rules: Dict[str, BaseRule] = {}
 
         for rule in selected:
