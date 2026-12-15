@@ -17,7 +17,7 @@ def read_input(args, parser, *, strict_utf8=False):
                 return source.read()
         except FileNotFoundError:
             parser.error(f"الملف غير موجود: {args.file}")
-    if args.text:
+    if args.text or (strict_utf8 and args.text is not None):
         return args.text
     if not sys.stdin.isatty():
         if strict_utf8:
