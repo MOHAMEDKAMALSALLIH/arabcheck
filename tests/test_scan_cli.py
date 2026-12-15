@@ -217,3 +217,32 @@ def test_scan_unreadable_input_returns_usage_error(tmp_path):
         assert result.stdout == ""
         assert "تعذّر" in result.stderr
         assert "Traceback" not in result.stderr
+
+
+def test_scan_stdin_rejects_invalid_utf8():
+    result = subprocess.run(
+        [sys.executable, "-m", "arabcheck", "scan", "--json"],
+        input=b"\xff",
+        capture_output=True,
+    )
+    assert result.returncode == 2
+    assert result.stdout == b""
+    assert "تعذّر فك ترميز المدخل" in result.stderr.decode("utf-8")
+
+
+def test_scan_stdin_preserves_utf8_input_and_locations():
+    for text, expected_code in [("سلام", 0), ("نص\r\nأ\rب  ؟", 1)]:
+        args = ["scan", "--rules", "punctuation_spacing", "--json"]
+        result = subprocess.run(
+            [sys.executable, "-m", "arabcheck", *args],
+            input=text.encode("utf-8"),
+            capture_output=True,
+        )
+        assert result.returncode == expected_code
+        data = json.loads(result.stdout)
+        assert data["input"] == text
+        assert data == json.loads(run_cli(*args, text).stdout)
+        if expected_code == 1:
+            assert data["issues"][0]["location"] == {
+                "line": 3, "column": 2, "offset": 7,
+            }
