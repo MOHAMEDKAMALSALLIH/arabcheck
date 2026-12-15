@@ -184,3 +184,25 @@ def test_mojibake_detects_web_windows_1252_control_byte(tmp_path):
     assert data["issues"][0]["location"] == {
         "line": 2, "column": 4, "offset": text.index(garbled),
     }
+
+
+def test_confusables_detects_lookalikes_without_changing_input(tmp_path):
+    text = "عربي Salma Москва Αθήνα\r\nS\u0430lma\rT\u03bfm"
+    path = tmp_path / "text.txt"
+    path.write_bytes(text.encode("utf-8"))
+
+    default = json.loads(run_cli("scan", "--file", str(path), "--json").stdout)
+    assert default["meta"]["rules"] == ["hamzat_qat", "invisible"]
+    assert default["issues"] == []
+
+    selected = run_cli("scan", "--file", str(path), "--rules", "confusables", "--json")
+    assert selected.returncode == 1
+    data = json.loads(selected.stdout)
+    assert data["input"] == text
+    assert data["meta"]["rules"] == ["confusables"]
+    assert [issue["codepoint"] for issue in data["issues"]] == ["U+0430", "U+03BF"]
+    assert [issue["looks_like"] for issue in data["issues"]] == ["a", "o"]
+    assert [issue["location"] for issue in data["issues"]] == [
+        {"line": 2, "column": 2, "offset": text.index("S\u0430") + 1},
+        {"line": 3, "column": 2, "offset": text.index("\u03bf")},
+    ]
