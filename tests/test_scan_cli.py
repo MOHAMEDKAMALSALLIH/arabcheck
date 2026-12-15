@@ -206,3 +206,14 @@ def test_confusables_detects_lookalikes_without_changing_input(tmp_path):
         {"line": 2, "column": 2, "offset": text.index("S\u0430") + 1},
         {"line": 3, "column": 2, "offset": text.index("\u03bf")},
     ]
+
+
+def test_scan_unreadable_input_returns_usage_error(tmp_path):
+    invalid_utf8 = tmp_path / "invalid.txt"
+    invalid_utf8.write_bytes(b"\xff")
+    for path in (tmp_path, invalid_utf8):
+        result = run_cli("scan", "--file", str(path), "--json")
+        assert result.returncode == 2
+        assert result.stdout == ""
+        assert "تعذّر" in result.stderr
+        assert "Traceback" not in result.stderr
