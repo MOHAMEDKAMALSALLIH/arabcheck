@@ -164,6 +164,18 @@ The JSON document contains `input`, `issues`, and `meta`. The following is a com
 
 For `invisible`, each issue also includes the character code, Unicode name, and location details (`word`, `line`, `column`, and `offset`). The `position` and `location.word` values can be `null` when the character is not associated with a word.
 
+The JSON response contains `input` (the original text), `issues` (an array), and `meta` (including `rules` and `version`). Each finding includes `rule`, `type`, `severity`, `location`, and `message`. The location fields depend on the rule:
+
+| Rule | Location fields |
+| --- | --- |
+| `hamzat_qat` | `word` |
+| `invisible` | `word` (may be `null`), `line`, `column`, `offset` |
+| `punctuation_spacing`, `mojibake`, `confusables` | `line`, `column`, `offset` |
+
+Word, line, and column numbers start at 1. The offset starts at 0 and counts Unicode code points in the original text.
+
+Exit codes for `scan` are `0` for no findings, `1` for findings, and `2` for usage or input errors. With `--json`, these errors are printed to stderr and stdout is empty.
+
 ### 5. Legacy audit and the scanner
 
 The original `--audit` option remains available on the main command:
