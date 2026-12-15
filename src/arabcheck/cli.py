@@ -9,10 +9,10 @@ from .core import ArabCheck
 from .scanner import Scanner
 
 
-def read_input(args, parser, *, preserve_file_newlines=False):
+def read_input(args, parser, *, strict_utf8=False):
     if args.file:
         try:
-            newline = "" if preserve_file_newlines else None
+            newline = "" if strict_utf8 else None
             with args.file.open(encoding="utf-8", newline=newline) as source:
                 return source.read()
         except FileNotFoundError:
@@ -20,6 +20,8 @@ def read_input(args, parser, *, preserve_file_newlines=False):
     if args.text:
         return args.text
     if not sys.stdin.isatty():
+        if strict_utf8:
+            return sys.stdin.buffer.read().decode("utf-8")
         return sys.stdin.read()
     parser.error("لازم تمرّر نصاً، أو --file، أو stdin.")
     return ""
@@ -55,7 +57,7 @@ def run_scan(argv) -> int:
 
     args = parser.parse_args(argv)
     try:
-        text = read_input(args, parser, preserve_file_newlines=True)
+        text = read_input(args, parser, strict_utf8=True)
     except UnicodeDecodeError:
         parser.error("تعذّر فك ترميز المدخل. تأكد من ترميز الملف أو مصدر النص.")
     except OSError as exc:
