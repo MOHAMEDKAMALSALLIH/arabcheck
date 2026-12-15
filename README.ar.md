@@ -164,6 +164,18 @@ arabcheck scan "الإستخدام" --rules hamzat_qat --json
 
 تتضمن نتيجة قاعدة `invisible` أيضاً رمز المحرف واسمه في Unicode وتفاصيل موقعه: `word` و`line` و`column` و`offset`. وقد تكون قيمة `position` و`location.word` هي `null` عندما لا يرتبط المحرف بكلمة.
 
+تحتوي نتيجة JSON على `input` للنص الأصلي، و`issues` لقائمة التنبيهات، و`meta` التي تتضمن `rules` و`version`. يتضمن كل تنبيه الحقول `rule` و`type` و`severity` و`location` و`message`. تختلف حقول الموقع باختلاف القاعدة.
+
+| القاعدة | حقول الموقع |
+| --- | --- |
+| `hamzat_qat` | `word` |
+| `invisible` | `word` (قد يكون `null`)، و`line`، و`column`، و`offset` |
+| `punctuation_spacing` و`mojibake` و`confusables` | `line` و`column` و`offset` |
+
+يبدأ ترقيم الكلمات والأسطر والأعمدة من 1. تبدأ الإزاحة من 0 وتعدّ نقاط Unicode في النص الأصلي.
+
+يرجع `scan` الرمز `0` عند غياب التنبيهات، و`1` عند وجود تنبيهات، و`2` عند خطأ في الاستخدام أو المدخل. مع `--json`، تُكتب هذه الأخطاء إلى `stderr` ويبقى `stdout` فارغاً.
+
 ### 5. الفحص القديم ومحرك Scanner الجديد
 
 ما زال الخيار القديم `--audit` متاحاً في الأمر الرئيسي:

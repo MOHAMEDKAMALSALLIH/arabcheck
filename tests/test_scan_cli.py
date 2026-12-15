@@ -265,3 +265,26 @@ def test_scan_empty_argument_does_not_fall_back_to_stdin(tmp_path):
         assert data["input"] == expected
         assert result.returncode == (1 if expected == "او" else 0)
         assert bool(data["issues"]) == (expected == "او")
+
+
+def test_scan_json_contract_for_all_builtin_rules():
+    text = "او أ\u200b  ؟ S\u0430lma Ø³Ù„Ø§Ù…"
+    locations = {
+        "hamzat_qat": {"word": 1},
+        "invisible": {"word": 2, "line": 1, "column": 5, "offset": 4},
+        "punctuation_spacing": {"line": 1, "column": 6, "offset": 5},
+        "confusables": {"line": 1, "column": 11, "offset": 10},
+        "mojibake": {"line": 1, "column": 16, "offset": 15},
+    }
+    result = run_cli("scan", text, "--rules", ",".join(locations), "--json")
+    assert result.returncode == 1
+    data = json.loads(result.stdout)
+    assert data["input"] == text
+    assert data["meta"]["rules"] == list(locations)
+    assert isinstance(data["meta"]["version"], str)
+    assert len(data["issues"]) == len(locations)
+    for issue, (rule, location) in zip(data["issues"], locations.items()):
+        assert issue["rule"] == issue["type"] == rule
+        assert issue["severity"] == "warning"
+        assert issue["location"] == location
+        assert isinstance(issue["message"], str) and issue["message"]
