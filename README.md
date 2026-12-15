@@ -124,7 +124,7 @@ The development version also provides the optional `mojibake` rule. It warns whe
 arabcheck scan 'Ø³Ù„Ø§Ù…' --rules mojibake --json
 ```
 
-The development version includes the optional `confusables` rule. It reports selected Greek and Cyrillic lookalikes when they appear alongside ASCII Latin letters in the same word, and preserves the input. The example reports Cyrillic `а` (U+0430). Intentional mixing, such as `GroupΑ` with Greek alpha, can also trigger a warning for review.
+The development version includes the optional `confusables` rule. It reports selected Greek and Cyrillic lookalikes when they appear alongside ASCII Latin letters in the same word, and preserves the input. The example reports Cyrillic `а` (U+0430). Intentional mixing, such as `GroupΑ` with Greek alpha, can also trigger a warning for review. The rule skips a word containing a non-ASCII letter or digit outside its lookalike list. For example, `Cafeа` triggers a warning, while `Caféа` is skipped because the list does not include `é`.
 
 ```bash
 arabcheck scan 'Sаlma' --rules confusables --json
