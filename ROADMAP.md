@@ -14,7 +14,7 @@ Project structure, Arabic text cleaning and normalization, CLI, file/stdin input
 - Integration with the existing CLI and backward compatibility.
 - Standard issue details: type, location, and severity.
 
-The scanner registers and selects rules, validates rule names, and supports the legacy audit workflow. The bilingual README documents the shared issue fields and the location fields for each rule. The CLI regression test verifies these fields across all five built-in rules ([PR #22](https://github.com/MOHAMEDKAMALSALLIH/arabcheck/pull/22)).
+The Scanner registers rules and validates rule selection for the `scan` command. The legacy `--audit` option continues to work through its separate CLI path. The bilingual README documents the shared issue fields and the location fields for each rule. The CLI regression test verifies these fields across all five built-in rules ([PR #22](https://github.com/MOHAMEDKAMALSALLIH/arabcheck/pull/22)).
 
 ### Phase 3 — Arabic Text Quality Rules (In Progress)
 The rule scope remains:
