@@ -246,3 +246,22 @@ def test_scan_stdin_preserves_utf8_input_and_locations():
             assert data["issues"][0]["location"] == {
                 "line": 3, "column": 2, "offset": 7,
             }
+
+
+def test_scan_empty_argument_does_not_fall_back_to_stdin(tmp_path):
+    command = [sys.executable, "-m", "arabcheck", "scan", "--json"]
+    path = tmp_path / "input.txt"
+    path.write_text("من الملف", encoding="utf-8")
+    cases = [
+        ([""], ""),
+        ([], "او"),
+        (["", "--file", str(path)], "من الملف"),
+    ]
+    for args, expected in cases:
+        result = subprocess.run(
+            command + args, input="او".encode("utf-8"), capture_output=True,
+        )
+        data = json.loads(result.stdout)
+        assert data["input"] == expected
+        assert result.returncode == (1 if expected == "او" else 0)
+        assert bool(data["issues"]) == (expected == "او")
