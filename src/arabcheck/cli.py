@@ -54,7 +54,12 @@ def run_scan(argv) -> int:
     parser.add_argument("-q", "--quiet", action="store_true")
 
     args = parser.parse_args(argv)
-    text = read_input(args, parser, preserve_file_newlines=True)
+    try:
+        text = read_input(args, parser, preserve_file_newlines=True)
+    except UnicodeDecodeError:
+        parser.error("تعذّر فك ترميز المدخل. تأكد من ترميز الملف أو مصدر النص.")
+    except OSError as exc:
+        parser.error(f"تعذّرت قراءة المدخل: {exc}")
     scanner = Scanner()
     if args.rules is None:
         rule_names = None
