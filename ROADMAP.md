@@ -7,14 +7,14 @@ This roadmap preserves the original seven-phase scope. Status labels describe th
 ### Phase 1 — Foundation (Completed)
 Project structure, Arabic text cleaning and normalization, CLI, file/stdin input, JSON output, exit codes, tests, documentation, and CI.
 
-### Phase 2 — Rules and Scanner (Partially Implemented)
+### Phase 2 — Rules and Scanner (Completed)
 - Modular `BaseRule` interface.
 - Scanner engine and rule registration.
 - Rule selection and validation.
 - Integration with the existing CLI and backward compatibility.
 - Standard issue details: type, location, and severity.
 
-The scanner foundation and selectable rules are implemented. Continue verifying the complete issue schema and behavior before marking this phase complete.
+The scanner registers and selects rules, validates rule names, and supports the legacy audit workflow. The bilingual README documents the shared issue fields and the location fields for each rule. The CLI regression test verifies these fields across all five built-in rules ([PR #22](https://github.com/MOHAMEDKAMALSALLIH/arabcheck/pull/22)).
 
 ### Phase 3 — Arabic Text Quality Rules (In Progress)
 The rule scope remains:
@@ -28,14 +28,14 @@ Current implementation includes the `invisible` rule, the conservative `hamzat_q
 
 **Important principle:** Rules must flag suspicious cases for human review. They must not present uncertain cases as confirmed errors or silently alter source text.
 
-### Phase 4 — Unified Scan CLI (Partially Implemented)
+### Phase 4 — Unified Scan CLI (Completed)
 - `arabcheck scan` command.
 - Rule selection and validation.
 - Text, file, and stdin input handling.
 - Structured JSON output.
 - Error handling and CI integration.
 
-The command, rule selection, text/file/stdin handling, JSON output, and exit-code behavior have a working implementation. Verify the full requirements and edge cases before marking this phase complete.
+The CLI tests cover text, file, and stdin input, rule selection, and structured JSON. They also verify exit codes for clean scans, findings, unreadable files, invalid UTF-8 from stdin, and explicit empty text ([PR #19](https://github.com/MOHAMEDKAMALSALLIH/arabcheck/pull/19), [PR #20](https://github.com/MOHAMEDKAMALSALLIH/arabcheck/pull/20), [PR #21](https://github.com/MOHAMEDKAMALSALLIH/arabcheck/pull/21), and [PR #22](https://github.com/MOHAMEDKAMALSALLIH/arabcheck/pull/22)).
 
 ### Phase 5 — Safe Optional Fixes (Planned)
 - Optional `--fix` support.
@@ -76,8 +76,7 @@ These items do not replace or reduce the original seven phases.
 Measure real-world usefulness before any commercial planning: an evaluation corpus with precision/recall, runs on real datasets, and user feedback. Funding or commercial options stay out of scope until there is evidence of demand.
 
 ## Status Policy
-- Phase 1 is recorded as completed.
-- Phases 2 and 4 have working foundations but remain partial until their full requirements are verified.
+- Phases 1, 2, and 4 are completed.
 - Phases 3 and 7 are in progress.
 - Phases 5 and 6 remain planned.
 - Do not claim a feature or phase is complete without repository evidence.
