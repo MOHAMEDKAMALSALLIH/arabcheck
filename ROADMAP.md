@@ -24,7 +24,7 @@ The rule scope remains:
 4. Hamza spelling issues.
 5. Whitespace and punctuation quality.
 
-Current implementation includes the `invisible` rule, the conservative `hamzat_qat` rule, and the optional `punctuation_spacing` rule for ordinary spaces before `،`, `؛`, and `؟`. The hamza rule reports suspicious forms for human review; its linguistic coverage and precision still require evaluation. The optional `mojibake` rule detects some Arabic UTF-8 text misread as Latin-1 or Windows-1252. Broader mojibake coverage, wider whitespace and punctuation checks, and visual confusables remain planned.
+Current implementation includes the `invisible` rule, the conservative `hamzat_qat` rule, and the optional `punctuation_spacing` rule for ordinary spaces before `،`, `؛`, and `؟`. The hamza rule reports suspicious forms for human review; its linguistic coverage and precision still require evaluation. The optional `mojibake` rule detects some Arabic UTF-8 text misread as Latin-1 or Windows-1252. The optional `confusables` rule reports selected Greek and Cyrillic lookalikes mixed with ASCII Latin letters in the same word. Broader coverage of visual confusables and mojibake, and wider whitespace and punctuation checks, remain planned.
 
 **Important principle:** Rules must flag suspicious cases for human review. They must not present uncertain cases as confirmed errors or silently alter source text.
 
