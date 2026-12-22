@@ -114,6 +114,8 @@ A UTF-8 file saved with a BOM begins with U+FEFF. The `invisible` rule reports t
 
 The optional `punctuation_spacing` rule is available in the development version and is not enabled by default. It flags ordinary spaces (U+0020) between text and `،`, `؛`, or `؟` on the same line. It reports the location of the first extra space and does not change the input.
 
+It also flags a missing space after `،` or `؛` between words, as in `نعم،تمام؛حسن`. The location points to the punctuation mark. Trailing diacritics on the first word are allowed. A digit on either side, whitespace, or a line break prevents this warning. The words can use any script, so `abc،def` also triggers a warning. Tatweel (U+0640) can touch the punctuation in a word, as in `نعمـ،ـتمام`, but tatweel alone does not count as a word.
+
 ```bash
 arabcheck scan "كيف حالك ؟" --rules punctuation_spacing --json
 ```

@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- The optional `punctuation_spacing` rule also flags missing spaces after `،` and `؛` between words at the original punctuation offset.
 - Optional `punctuation_spacing` rule that reports ordinary spaces before `،`, `؛`, or `؟` without modifying the input.
 - Optional `mojibake` rule for suspected UTF-8 Arabic text misread as Latin-1 or Windows-1252. Reports the location without changing the input.
 - Optional `confusables` rule for selected Greek and Cyrillic lookalikes mixed with ASCII Latin letters in the same word.

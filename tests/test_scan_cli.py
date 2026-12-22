@@ -94,6 +94,32 @@ def test_punctuation_spacing_ignores_line_indentation_and_attached_marks():
     assert json.loads(result.stdout)["issues"] == []
 
 
+def test_missing_space_between_words_preserves_json_and_offsets():
+    text = "أ ؟\r\nحَقٌّ،نعم؛لَا\rس،ص\nك؛م"
+    result = run_cli("scan", text, "--rules", "punctuation_spacing", "--json")
+    assert result.returncode == 1
+    data = json.loads(result.stdout)
+    assert data["input"] == text
+    extra, *missing = data["issues"]
+    assert extra["location"] == {"line": 1, "column": 2, "offset": 1}
+    assert len(missing) == 4
+    offsets = [i for i, char in enumerate(text) if char in "،؛"]
+    for issue, offset, line, column in zip(missing, offsets, [2, 2, 3, 4], [6, 10, 2, 2]):
+        assert issue.keys() == extra.keys()
+        assert issue["punctuation"] == text[offset]
+        assert "مفقودة بعد" in issue["message"]
+        assert issue["location"] == {"line": line, "column": column, "offset": offset}
+
+
+def test_missing_space_is_optional_and_requires_words_on_both_sides():
+    default = run_cli("scan", "نعم،تمام؛حسن", "--json")
+    assert default.returncode == 0
+    text = "،نعم؛ تمام،\tهنا،\nهناك؛\r\nنعم،\rلا ١،٢ 1؛2 س،٣ 4؛ص س؟ص س,ص س؛! ّ،ص س،"
+    result = run_cli("scan", text, "--rules", "punctuation_spacing", "--json")
+    assert result.returncode == 0
+    assert json.loads(result.stdout)["issues"] == []
+
+
 def test_scan_file_preserves_crlf_and_original_punctuation_offset(tmp_path):
     text = "أ\r\nب  ؟"
     path = tmp_path / "crlf.txt"
@@ -288,3 +314,57 @@ def test_scan_json_contract_for_all_builtin_rules():
         assert issue["severity"] == "warning"
         assert issue["location"] == location
         assert isinstance(issue["message"], str) and issue["message"]
+
+
+def test_tatweel_alone_is_not_a_word():
+    for text in ("ـ،ـ", "ـــ،تمام", "تمام؛ـــ", "ـَـ،نعم", "نعم،ـُـ"):
+        result = run_cli("scan", text, "--rules", "punctuation_spacing", "--json")
+        assert result.returncode == 0
+        assert json.loads(result.stdout)["issues"] == []
+
+
+def test_missing_space_with_tatweel_diacritics_and_latin_words():
+    for text in ("نـعم،تمـام", "نعمــ،تمام", "نعم؛ــتمام", "نَعَمـْ،ـَتَمام", "abc،def"):
+        result = run_cli("scan", text, "--rules", "punctuation_spacing", "--json")
+        assert result.returncode == 1
+        data = json.loads(result.stdout)
+        assert data["input"] == text
+        issue, = data["issues"]
+        mark = "؛" if "؛" in text else "،"
+        offset = text.index(mark)
+        assert issue["punctuation"] == mark
+        assert issue["location"] == {"line": 1, "column": offset + 1, "offset": offset}
+
+
+def test_quotes_at_word_boundaries_block_missing_space_warning():
+    text = '«نعم»،تمام نعم؛«تمام» "نعم"؛تمام نعم،"تمام" نعم،ـ«تمام»'
+    result = run_cli("scan", text, "--rules", "punctuation_spacing", "--json")
+    assert result.returncode == 0
+    assert json.loads(result.stdout)["issues"] == []
+
+    quoted = run_cli("scan", "«نعم،تمام»", "--rules", "punctuation_spacing", "--json")
+    assert quoted.returncode == 1
+    issue, = json.loads(quoted.stdout)["issues"]
+    assert issue["location"] == {"line": 1, "column": 5, "offset": 4}
+
+
+def test_missing_space_json_from_file_and_stdin(tmp_path):
+    text = "نص\r\nنعمـ،ـتمام\rabc؛def\n"
+    path = tmp_path / "spacing.txt"
+    path.write_bytes(text.encode("utf-8"))
+    args = ["scan", "--rules", "punctuation_spacing", "--json"]
+    file_result = run_cli(*args, "--file", str(path))
+    stdin_result = subprocess.run(
+        [sys.executable, "-m", "arabcheck", *args],
+        input=text.encode("utf-8"), capture_output=True,
+    )
+    assert file_result.returncode == stdin_result.returncode == 1
+    data = json.loads(file_result.stdout)
+    assert data == json.loads(stdin_result.stdout) == json.loads(run_cli(*args, text).stdout)
+    assert data["input"] == text
+    assert data["meta"]["rules"] == ["punctuation_spacing"]
+    assert [issue["punctuation"] for issue in data["issues"]] == ["،", "؛"]
+    assert [issue["location"] for issue in data["issues"]] == [
+        {"line": 2, "column": 5, "offset": 8},
+        {"line": 3, "column": 4, "offset": 18},
+    ]
