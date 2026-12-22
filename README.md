@@ -126,10 +126,20 @@ The development version also provides the optional `mojibake` rule. It warns whe
 arabcheck scan 'Ø³Ù„Ø§Ù…' --rules mojibake --json
 ```
 
-The development version includes the optional `confusables` rule. It reports selected Greek and Cyrillic lookalikes when they appear alongside ASCII Latin letters in the same word, and preserves the input. The example reports Cyrillic `а` (U+0430). Intentional mixing, such as `GroupΑ` with Greek alpha, can also trigger a warning for review. The rule skips a word containing a non-ASCII letter or digit outside its lookalike list. For example, `Cafeа` triggers a warning, while `Caféа` is skipped because the list does not include `é`.
+The development version includes the optional `confusables` rule. It reports selected Greek and Cyrillic lookalikes when they appear alongside ASCII Latin letters in the same word, and preserves the input. The example reports Cyrillic `а` (U+0430). Intentional mixing, such as `GroupΑ` with Greek alpha, can also trigger a warning for review. The Latin check skips a word containing a non-ASCII letter or digit outside its lookalike list. For example, `Cafeа` triggers a warning, while `Caféа` is skipped because the list does not include `é`.
 
 ```bash
 arabcheck scan 'Sаlma' --rules confusables --json
+```
+
+The same opt-in rule checks **kaf and yeh consistency within one word**. It counts occurrences of `ك ي` (U+0643, U+064A) versus `ک ی` (U+06A9, U+06CC). Exactly one occurrence from one group and at least two from the other trigger a warning at the lone character's original position. For example, `كیفك` flags `ی` and `کیفك` flags `ك`. Ties (`كیف`), multiple outliers (`كيكکی`) and separate words (`كتاب کتاب`) produce no such warning. This is a prompt to review possible encoding inconsistency. It cannot determine the language or correct spelling.
+
+The check accepts basic Arabic letters (U+0621–U+063A, U+0641–U+064A), alef wasla, the two additional forms above, tatweel and combining marks. Tatweel and marks do not count or split words. Other letters (including Latin and distinctive Persian or Urdu letters such as `پ گ ٹ ں`), numbers, connector punctuation and format controls (including ZWJ and ZWNJ) exclude the whole word. Spaces, quotes and commas separate words.
+
+The pairs draw on [UTS #39, revision 34](https://www.unicode.org/reports/tr39/tr39-34.html#Confusable_Detection) and [Unicode 18.0.0 data](https://www.unicode.org/Public/18.0.0/security/confusables.txt). U+06A9 maps to U+0643. Both yeh forms map to U+0649, but alef maksura (`ى`) is never counted or suggested. This limited check does not implement the full Unicode skeleton algorithm.
+
+```bash
+arabcheck scan 'كیفك' --rules confusables --json
 ```
 
 ### 4. JSON output
