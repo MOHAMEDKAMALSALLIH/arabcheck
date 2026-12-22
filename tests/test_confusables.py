@@ -151,3 +151,41 @@ def test_long_words_and_many_mixed_direction_lines():
     assert [i["location"]["offset"] for i in issues] == [
         row * len(line) + pos for row in range(2000) for pos in (5, 10)
     ]
+
+
+@pytest.mark.parametrize("excluded", [
+    "\u0870", "\u1c89", "\U00010ec2",  # Cn or a letter, depending on Python
+    "\x00", "\x7f", "\x80", "\ue000", "\U000f0000",
+])
+@pytest.mark.parametrize("template", [
+    "{}كیفك", "كیفك{}", "ا{}كیفك", "كیفك{}ا", "كی{}فك", "كیفك{}كیفك",
+])
+def test_unknown_control_and_private_characters_reject_entire_word(excluded, template):
+    assert ConfusablesRule().check(template.format(excluded)) == []
+
+
+@pytest.mark.parametrize("separator", [
+    " ", "\t", "\u00a0", "\x85", "،", "؛", "؟", ".", "«", "»", "\n", "\r\n", "\r",
+])
+def test_rejected_spans_stop_at_real_boundaries(separator):
+    word = "كیفك"
+    text = separator.join(["\x00" + word, word, word, word + "\ue000"])
+    issues = ConfusablesRule().check(text)
+    step = len(word) + len(separator)
+    assert [issue["location"]["offset"] for issue in issues] == [step + 2, 2 * step + 2]
+    if separator in ("\n", "\r\n", "\r"):
+        assert [(i["location"]["line"], i["location"]["column"]) for i in issues] == [
+            (2, 2), (3, 2),
+        ]
+
+
+@pytest.mark.parametrize("mark", ["\u034f", "\ufe0f"])
+def test_nonspacing_marks_remain_neutral_and_preserve_offsets(mark):
+    rule = ConfusablesRule()
+    word = "ك" + mark + "یفك"
+    issue, = rule.check(word)
+    assert issue["character"] == "ی"
+    assert issue["location"] == {"line": 1, "column": 3, "offset": 2}
+    assert rule.check("ك" + mark + "ی") == []  # Still a tie.
+    assert rule.check("كیفك" + mark + "كیفك") == []  # Still two outliers.
+    assert rule.check("\x00" + mark + word) == []

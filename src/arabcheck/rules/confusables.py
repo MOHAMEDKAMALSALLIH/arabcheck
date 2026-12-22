@@ -44,12 +44,14 @@ def _latin_offsets(text: str) -> Iterator[int]:
 
 
 def _word_spans(text: str) -> Iterator[Tuple[int, int]]:
-    # Keep numbers, marks, connectors and format controls (including ZWJ
-    # and ZWNJ) inside the span so a rejected word cannot yield a fragment.
+    # Keep disqualifying characters in the span for whole-word rejection.
+    # Older Unicode databases may classify newer letters as unassigned (Cn).
     start = 0
     for index, char in enumerate(text):
         category = unicodedata.category(char)
-        if category[0] in "LMN" or category in ("Pc", "Cf"):
+        if category[0] in "LMN" or category in ("Pc", "Cf", "Cn", "Co"):
+            continue
+        if category == "Cc" and not char.isspace():
             continue
         if start < index:
             yield start, index

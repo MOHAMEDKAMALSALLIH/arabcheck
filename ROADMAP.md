@@ -26,6 +26,8 @@ The rule scope remains:
 
 Current implementation includes the `invisible` rule, the conservative `hamzat_qat` rule, and the optional `punctuation_spacing` rule for ordinary spaces before `،`, `؛`, and `؟`, plus missing spaces after `،` and `؛` between words. The hamza rule reports suspicious forms for human review; its linguistic coverage and precision still require evaluation. The optional `mojibake` rule detects some Arabic UTF-8 text misread as Latin-1 or Windows-1252. The optional `confusables` rule reports selected Greek and Cyrillic lookalikes mixed with ASCII Latin letters in the same word. It also flags possible kaf and yeh encoding inconsistencies when a single form from one group occurs alongside at least two from the other in an eligible word. Broader coverage of visual confusables and mojibake, and wider whitespace and punctuation checks, remain planned.
 
+**Deferred Phase 3 idea:** Explore how to flag multiple inconsistent kaf or yeh forms within a single word. The current check skips words with multiple outliers. All previously planned work remains in scope.
+
 **Important principle:** Rules must flag suspicious cases for human review. They must not present uncertain cases as confirmed errors or silently alter source text.
 
 ### Phase 4 — Unified Scan CLI (Completed)
