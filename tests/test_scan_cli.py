@@ -94,6 +94,32 @@ def test_punctuation_spacing_ignores_line_indentation_and_attached_marks():
     assert json.loads(result.stdout)["issues"] == []
 
 
+def test_missing_space_between_words_preserves_json_and_offsets():
+    text = "أ ؟\r\nحَقٌّ،نعم؛لَا\rس،ص\nك؛م"
+    result = run_cli("scan", text, "--rules", "punctuation_spacing", "--json")
+    assert result.returncode == 1
+    data = json.loads(result.stdout)
+    assert data["input"] == text
+    extra, *missing = data["issues"]
+    assert extra["location"] == {"line": 1, "column": 2, "offset": 1}
+    assert len(missing) == 4
+    offsets = [i for i, char in enumerate(text) if char in "،؛"]
+    for issue, offset, line, column in zip(missing, offsets, [2, 2, 3, 4], [6, 10, 2, 2]):
+        assert issue.keys() == extra.keys()
+        assert issue["punctuation"] == text[offset]
+        assert "مفقودة بعد" in issue["message"]
+        assert issue["location"] == {"line": line, "column": column, "offset": offset}
+
+
+def test_missing_space_is_optional_and_requires_words_on_both_sides():
+    default = run_cli("scan", "نعم،تمام؛حسن", "--json")
+    assert default.returncode == 0
+    text = "،نعم؛ تمام،\tهنا،\nهناك؛\r\nنعم،\rلا ١،٢ 1؛2 س،٣ 4؛ص س؟ص س,ص س؛! ّ،ص س،"
+    result = run_cli("scan", text, "--rules", "punctuation_spacing", "--json")
+    assert result.returncode == 0
+    assert json.loads(result.stdout)["issues"] == []
+
+
 def test_scan_file_preserves_crlf_and_original_punctuation_offset(tmp_path):
     text = "أ\r\nب  ؟"
     path = tmp_path / "crlf.txt"
