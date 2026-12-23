@@ -40,11 +40,13 @@ The five extensions below are ordered by implementation priority. Only the first
 4. **Legacy and repeated paths (planned).** Study the reverse Windows-1256 direction, mixed double paths involving Windows-1256, other historical encodings and bounded searches for three or more layers.
 5. **Advanced diagnostics (planned).** Explore ambiguous paths, evidence of irreversible loss, recovery feasibility and a separately reviewed opt-in diagnostic interface. Preserve the current JSON contract.
 
-**Overlap policy.** With the current repertoire, single and double runs have disjoint start characters that cannot occur inside the other layer. Both may be adjacent. Full path ties produce one warning. Single-layer matches retain the earliest start, longest at that start, skipping overlapping matches. Double runs keep the earliest compatible sequence and restart at the first incompatible unit. Reusing shared units or recovering a single-layer suffix lost to partial overlap is deferred because it could duplicate or shift existing warnings. Recheck the disjointness guarantee before expanding the repertoire.
+**Overlap policy.** With the current repertoire, single and double runs have disjoint start characters that cannot occur inside the other layer. Both may be adjacent. Full path ties produce one warning. Single-layer matches retain the earliest start, longest at that start, skipping overlapping matches. Double runs keep the earliest compatible sequence and restart at the first incompatible unit. Recheck the disjointness guarantee before expanding the repertoire.
+
+**Deferred overlap study.** When two candidate paths share several units, the earliest run can consume them all and leave too few letters for the next warning. Investigate whether moving the boundary within those shared units can recover more valid, non-overlapping runs while keeping at least two letters and a consistent path per run. Also study recovery of single-layer suffixes skipped after a partial overlap. Both changes could shift or duplicate warnings, so the current policy stays in place.
 
 ##### Development opportunities
 
-Numbers retain the study's opportunity order. The extension sequence above sets implementation priority. Deferred ideas remain open for evaluation, including work connected to other original phases.
+The 22 opportunities below follow the order in section 17 of the technical study. The extension sequence above sets implementation priority. Deferred ideas remain open for evaluation, including work connected to other original phases.
 
 | # | Opportunity | Value and reason for separate evaluation |
 |---|---|---|
@@ -69,6 +71,7 @@ Numbers retain the study's opportunity order. The extension sequence above sets 
 | 19 | Suggest recovered text | High practical value. Study recoverability in extension 5 and keep any proposed edits within Phase 5 safeguards. |
 | 20 | Raw byte inspection | High potential value. Review a separate input interface with Phase 4 CLI compatibility and strict UTF-8 scan behavior preserved. |
 | 21 | Streaming large files | Important for Phase 6 datasets. Carry partial matches and original offsets across chunk boundaries. |
+| 22 | Compare with specialized tools | Useful for verifying results and comparing detection coverage. Deferred pending an independent study of coverage and licensing for tools such as ftfy, charset-normalizer and chardet. |
 
 ### Phase 4 — Unified Scan CLI (Completed)
 - `arabcheck scan` command.

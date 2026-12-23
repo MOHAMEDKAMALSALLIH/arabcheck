@@ -30,7 +30,7 @@ ArabCheck provides text-cleaning and normalization utilities alongside rule-base
 - **Text cleaning** — whitespace normalization.
 - **Character normalization** — configurable normalization of alif, yaa, hamza, and optionally taa marbuta.
 - **Invisible-character detection** — selected zero-width, bidirectional (Bidi), and other invisible/control characters.
-- **Rule-based scanning** — current rules include `hamzat_qat` and `invisible`.
+- **Rule-based scanning** — `hamzat_qat` and `invisible` run by default.
 - **File and stdin input**.
 - **JSON output** for automation.
 - **Extensible rule interface**.
@@ -53,7 +53,9 @@ pip install -e .
 
 Requirements: Python 3.8+; no runtime dependencies.
 
-**Version note:** `arabcheck scan` and the `invisible` rule require ArabCheck 0.2.0 or later. Run `arabcheck --version` to check your installed version. If your package index does not yet provide 0.2.0, install from source as shown above.
+**Published package and development source**
+
+[ArabCheck 0.2.0 on PyPI](https://pypi.org/project/arabcheck/0.2.0/) includes `arabcheck scan` with `hamzat_qat` and `invisible`. The optional `punctuation_spacing`, `mojibake` and `confusables` rules are available in the development source only. The development checkout may report the same version number. Run `pip install -e .` from the checkout containing the feature you want to test.
 
 ## Quick Start
 
@@ -119,6 +121,8 @@ It also flags a missing space after `،` or `؛` between words, as in `نعم،�
 ```bash
 arabcheck scan "كيف حالك ؟" --rules punctuation_spacing --json
 ```
+
+**Development only.** PyPI 0.2.0 does not include `mojibake`. The first example shows a single misreading. The second requires a development checkout that includes double misreading detection.
 
 The optional `mojibake` rule looks for two or more consecutive original Arabic letters (U+0621–U+064A except tatweel U+0640) whose UTF-8 bytes appear to have been read incorrectly once or twice. Each pass reads the bytes as Latin-1 or Windows-1252. A second pass encodes the first result as UTF-8 again, so all four combinations are covered. For example, reading `سلام` as Windows-1252 twice gives the second sample below.
 
