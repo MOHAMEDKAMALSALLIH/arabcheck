@@ -120,10 +120,15 @@ It also flags a missing space after `،` or `؛` between words, as in `نعم،�
 arabcheck scan "كيف حالك ؟" --rules punctuation_spacing --json
 ```
 
-The development version also provides the optional `mojibake` rule. It warns when two or more consecutive basic Arabic letters appear to have been misread from UTF-8 as Latin-1 or Windows-1252. It reports where the suspicious text starts and leaves the input unchanged. Intentionally written characters can match the same pattern.
+The optional `mojibake` rule looks for two or more consecutive original Arabic letters (U+0621–U+064A except tatweel U+0640) whose UTF-8 bytes appear to have been read incorrectly once or twice. Each pass reads the bytes as Latin-1 or Windows-1252. A second pass encodes the first result as UTF-8 again, so all four combinations are covered. For example, reading `سلام` as Windows-1252 twice gives the second sample below.
+
+Windows-1252 follows the [web mapping](https://encoding.spec.whatwg.org/index-windows-1252.txt) for bytes 81, 8D, 8F, 90 and 9D (hex), preserving the corresponding control characters. Each run must fit a single path. Several paths can produce the same text, so the rule reports the original start once and leaves the input unchanged. A literal example in a technical document can also trigger a warning.
+
+Single and double runs can be adjacent. Double units start with `Ã` and contain neither `Ø` nor `Ù`, the single-layer leads. With partially overlapping double paths, the earliest run keeps the shared letters. The next run needs two complete letters of its own. The rule does not repair text, infer a file encoding, or join runs across diacritics or tatweel. Input files and stdin must still be valid UTF-8.
 
 ```bash
 arabcheck scan 'Ø³Ù„Ø§Ù…' --rules mojibake --json
+arabcheck scan 'Ã˜Â³Ã™â€žÃ˜Â§Ã™â€¦' --rules mojibake --json
 ```
 
 The development version includes the optional `confusables` rule. It reports selected Greek and Cyrillic lookalikes when they appear alongside ASCII Latin letters in the same word, and preserves the input. The example reports Cyrillic `а` (U+0430). Intentional mixing, such as `GroupΑ` with Greek alpha, can also trigger a warning for review. The Latin check skips a word containing a non-ASCII letter or digit outside its lookalike list. For example, `Cafeа` triggers a warning, while `Caféа` is skipped because the list does not include `é`.

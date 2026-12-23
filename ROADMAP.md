@@ -24,11 +24,51 @@ The rule scope remains:
 4. Hamza spelling issues.
 5. Whitespace and punctuation quality.
 
-Current implementation includes the `invisible` rule, the conservative `hamzat_qat` rule, and the optional `punctuation_spacing` rule for ordinary spaces before `،`, `؛`, and `؟`, plus missing spaces after `،` and `؛` between words. The hamza rule reports suspicious forms for human review; its linguistic coverage and precision still require evaluation. The optional `mojibake` rule detects some Arabic UTF-8 text misread as Latin-1 or Windows-1252. The optional `confusables` rule reports selected Greek and Cyrillic lookalikes mixed with ASCII Latin letters in the same word. It also flags possible kaf and yeh encoding inconsistencies when a single form from one group occurs alongside at least two from the other in an eligible word. Broader coverage of visual confusables and mojibake, and wider whitespace and punctuation checks, remain planned.
+Current implementation includes the `invisible` rule, the conservative `hamzat_qat` rule, and the optional `punctuation_spacing` rule for ordinary spaces before `،`, `؛`, and `؟`, plus missing spaces after `،` and `؛` between words. The hamza rule reports suspicious forms for human review; its linguistic coverage and precision still require evaluation. The optional `mojibake` rule detects some Arabic UTF-8 text misread once or twice as Latin-1 or Windows-1252. The optional `confusables` rule reports selected Greek and Cyrillic lookalikes mixed with ASCII Latin letters in the same word. It also flags possible kaf and yeh encoding inconsistencies when a single form from one group occurs alongside at least two from the other in an eligible word. Broader coverage of visual confusables and mojibake, and wider whitespace and punctuation checks, remain planned.
 
 **Deferred Phase 3 idea:** Explore how to flag multiple inconsistent kaf or yeh forms within a single word. The current check skips words with multiple outliers. All previously planned work remains in scope.
 
 **Important principle:** Rules must flag suspicious cases for human review. They must not present uncertain cases as confirmed errors or silently alter source text.
+
+#### Mojibake work within Phase 3
+
+The five extensions below are ordered by implementation priority. Only the first is implemented in this development version. Later extensions and the research ideas below remain planned or deferred. They do not replace earlier roadmap items.
+
+1. **Double Western misreadings (implemented in development).** Cover all four ordered pairs of Latin-1 and web Windows-1252, keeping the existing letter range, two-letter minimum, single-layer warnings, JSON and input offsets.
+2. **UTF-8 read as Windows-1256 (planned).** Compare two- and three-letter thresholds, distinct pairs and supporting evidence against legitimate Arabic, Persian and Urdu punctuation and letters.
+3. **Diacritics, tatweel and extended letters (planned).** Study dependent marks, Quranic signs, alef wasla, Persian and Urdu letters, extended Arabic and presentation forms. Decide how to retain existing locations when a newly recognized run starts earlier.
+4. **Legacy and repeated paths (planned).** Study the reverse Windows-1256 direction, mixed double paths involving Windows-1256, other historical encodings and bounded searches for three or more layers.
+5. **Advanced diagnostics (planned).** Explore ambiguous paths, evidence of irreversible loss, recovery feasibility and a separately reviewed opt-in diagnostic interface. Preserve the current JSON contract.
+
+**Overlap policy.** With the current repertoire, single and double runs have disjoint start characters that cannot occur inside the other layer. Both may be adjacent. Full path ties produce one warning. Single-layer matches retain the earliest start, longest at that start, skipping overlapping matches. Double runs keep the earliest compatible sequence and restart at the first incompatible unit. Reusing shared units or recovering a single-layer suffix lost to partial overlap is deferred because it could duplicate or shift existing warnings. Recheck the disjointness guarantee before expanding the repertoire.
+
+##### Development opportunities
+
+Numbers retain the study's opportunity order. The extension sequence above sets implementation priority. Deferred ideas remain open for evaluation, including work connected to other original phases.
+
+| # | Opportunity | Value and reason for separate evaluation |
+|---|---|---|
+| 1 | Windows-1256 decoding | High priority for Arabic imports. Guard against genuine words and punctuation that also round-trip (extension 2). |
+| 2 | Double corruption | High priority. Extension 1 covers Western pairs. Mixed Windows-1256 layers and further overlap handling remain deferred to extension 4. |
+| 3 | Triple and deeper corruption | Promising for repeated migrations. Bound path growth and stop early (extension 4). |
+| 4 | Diacritics and tatweel | High value for vocalized Arabic. Preserve offsets and count only base letters (extension 3). |
+| 5 | Persian and Urdu letters | High value for multilingual documents. Check legitimate Latin lookalikes and multilingual examples (extension 3). |
+| 6 | Windows-1256 bytes read as Latin-1 or Windows-1252 | Potentially high value. Legitimate accented Latin strings can look recoverable (extension 4). |
+| 7 | ISO-8859-6 | Older Arabic documents need independent fixtures and coverage tests (extension 4). |
+| 8 | IBM CP864 and CP720 | Archive support needs tests for presentation forms and visual versus logical order (extension 4). |
+| 9 | MacArabic | Historical documents warrant a review of codec availability and repertoire (extension 4). |
+| 10 | Misread UTF-16 and UTF-32 | Distinguish byte order and raw bytes from already decoded Unicode text (extensions 4–5). |
+| 11 | U+FFFD replacement characters | High value for identifying irreversible loss. Distinguish literal examples from recoverable corruption (extension 5). |
+| 12 | Loss through question mark substitution | Useful but ordinary question marks create many false positives (extension 5). |
+| 13 | HTML entities | Explore a separate parsing layer that can preserve source positions in markup. |
+| 14 | URL encoding | Evaluate percent escapes in context, including intentionally encoded URLs. |
+| 15 | JSON Unicode escapes | Useful in technical datasets. Distinguish valid escaped text from unintended extra escaping. |
+| 16 | Statistical or linguistic analysis | Promising for ambiguous paths. Evaluate multilingual bias and real-world performance separately under the existing validation protocol. |
+| 17 | Identify possible encoding paths | Support diagnosis while representing competing explanations explicitly (extension 5). |
+| 18 | Confidence estimates | Require calibration on reliable data before exposing scores (extension 5). |
+| 19 | Suggest recovered text | High practical value. Study recoverability in extension 5 and keep any proposed edits within Phase 5 safeguards. |
+| 20 | Raw byte inspection | High potential value. Review a separate input interface with Phase 4 CLI compatibility and strict UTF-8 scan behavior preserved. |
+| 21 | Streaming large files | Important for Phase 6 datasets. Carry partial matches and original offsets across chunk boundaries. |
 
 ### Phase 4 — Unified Scan CLI (Completed)
 - `arabcheck scan` command.
