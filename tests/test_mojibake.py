@@ -96,6 +96,30 @@ def test_double_overlap_and_incompatible_first_layers(second):
     ]
 
 
+def test_double_overlap_keeps_earliest_multiple_shared_units():
+    rule = MojibakeRule()
+
+    left = broken("ل", "LW")
+    shared = broken("س", "LW")
+    right = broken("م", "WW")
+
+    assert shared == broken("س", "WW")
+    assert len(left + shared) == 8
+
+    # Both non-overlapping segments are valid separately.
+    assert rule.check(left + shared) == [warning(0)]
+    assert rule.check(shared + right) == [warning(0)]
+
+    # Current policy: the earliest run consumes both shared units.
+    text = left + shared * 2 + right
+    assert rule.check(text) == [warning(0)]
+
+    # Two independent units after the boundary allow a new warning.
+    assert rule.check(text + right) == [
+        warning(0), warning(12),
+    ]
+
+
 def test_all_pairs_of_double_tokens_require_a_common_path():
     tokens = {}
     for c, path in product(_LETTERS, _PATHS):
